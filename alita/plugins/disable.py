@@ -42,7 +42,7 @@ async def disableit(_, m: Message):
         return await m.reply_text("What to disable?")
     disable_cmd_keys = sorted(
         k for j in
-        [HELP_COMMANDS[i]["disablable"] for i in list(HELP_COMMANDS.keys())]
+        [HELP_COMMANDS[i].get("disablable", []) for i in list(HELP_COMMANDS.keys())]
         for k in j)
 
     db = Disabling(m.chat.id)
@@ -103,7 +103,7 @@ async def enableit(_, m: Message):
 async def disabling(_, m: Message):
     disable_cmd_keys = sorted(
         k for j in
-        [HELP_COMMANDS[i]["disablable"] for i in list(HELP_COMMANDS.keys())]
+        [HELP_COMMANDS[i].get("disablable", []) for i in list(HELP_COMMANDS.keys())]
         for k in j)
     tes = "List of commnds that can be disabled:\n"
     tes += "\n".join(f" • <code>{escape(i)}</code>" for i in disable_cmd_keys)

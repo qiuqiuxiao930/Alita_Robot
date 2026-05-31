@@ -47,7 +47,7 @@ async def admin_cache_reload(m: Message or CallbackQuery, status=None) -> List[i
 
         try:
             if TEMP_ADMIN_CACHE_BLOCK[m.chat.id] in ("autoblock", "manualblock"):
-                return
+                return ADMIN_CACHE.get(m.chat.id, [])
         except KeyError:
             # Because it might be first time when admn_list is being reloaded
             pass
