@@ -80,7 +80,7 @@ async def adminlist_show(_, m: Message):
             for admin in user_admins
             if not admin[2]  # if non-anonyamous admin
         ]
-        mention_users.sort(key=lambda x: x[1])
+        mention_users.sort(key=lambda x: x.lower())
 
         mention_bots = [
             (
@@ -90,7 +90,7 @@ async def adminlist_show(_, m: Message):
             )
             for admin in bot_admins
         ]
-        mention_bots.sort(key=lambda x: x[1])
+        mention_bots.sort(key=lambda x: x.lower())
 
         adminstr += "<b>User Admins:</b>\n"
         adminstr += "\n".join(f"- {i}" for i in mention_users)
@@ -186,7 +186,7 @@ async def tag_admins(_, m: Message):
 
     user_admins = [i for i in admin_list if not (i[1].lower()).endswith("bot")]
     mention_users = [(await mention_html("\u2063", admin[0])) for admin in user_admins]
-    mention_users.sort(key=lambda x: x[1])
+    mention_users.sort(key=lambda x: x.lower())
     mention_str = "".join(mention_users)
     await m.reply_text(
         (
@@ -223,7 +223,7 @@ async def fullpromote_usr(c: Alita, m: Message):
         )  # This should be here
 
     user = await c.get_chat_member(m.chat.id, m.from_user.id)
-    if m.from_user.id not in [DEV_USERS, OWNER_ID] and user.status != "creator":
+    if m.from_user.id not in DEV_LEVEL and user.status != "creator":
         return await m.reply_text("This command can only be used by chat owner.")
     # If user is alreay admin
     try:
@@ -628,6 +628,7 @@ async def set_user_title(c: Alita, m: Message):
     if len(m.text.split()) == 1 and not m.reply_to_message:
         return await m.reply_text("To whom??")
 
+    reason = ""
     if m.reply_to_message:
         if len(m.text.split()) >= 2:
             reason = m.text.split(None, 1)[1]

@@ -71,7 +71,8 @@ def command(
         matches = search(compile_re(regex), text)
         if matches:
             m.command = [matches.group(2)]
-            matches = (matches.group(4)).replace(
+            matched_cmd = matches.group(2)
+            args_text = (matches.group(4)).replace(
                 "'",
                 "\\'",
             )  # fix for shlex qoutation error, majorly in filters
@@ -83,7 +84,7 @@ def command(
             except ValueError:
                 # i.e. PM
                 user_status = "creator"
-            if str(matches.group(2)) in disable_list and user_status not in {
+            if str(matched_cmd) in disable_list and user_status not in {
                     "creator",
                     "administrator",
             }:
@@ -93,7 +94,7 @@ def command(
                 except RPCError:
                     pass
                 return False
-            for arg in split(matches.strip()):
+            for arg in split(args_text.strip()):
                 m.command.append(arg)
             return True
         return False
@@ -148,7 +149,7 @@ async def bot_admin_check_func(_, __, m: Message or CallbackQuery):
         }
     except ValueError as ef:
         # To make language selection work in private chat of user, i.e. PM
-        if ("The chat_id" and "belongs to a user") in ef:
+        if "The chat_id" in str(ef) and "belongs to a user" in str(ef):
             return True
 
     if BOT_ID in admin_group:
@@ -185,7 +186,7 @@ async def admin_check_func(_, __, m: Message or CallbackQuery):
         }
     except ValueError as ef:
         # To make language selection work in private chat of user, i.e. PM
-        if ("The chat_id" and "belongs to a user") in ef:
+        if "The chat_id" in str(ef) and "belongs to a user" in str(ef):
             return True
 
     if m.from_user.id in admin_group:
